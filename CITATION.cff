@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use Jalid ColdChain or the JALID algorithm, please cite it as below."
+title: "Jalid ColdChain and the JALID algorithm (Joint Allocation of Lots under Ice-decay and Deadlines)"
+authors:
+  - family-names: "AL-MAHMODI"
+    given-names: "Sharif Ahmed Mohammed Musaed"
+version: 0.1.0
+date-released: 2026-12-20
+license: MIT
+abstract: >-
+  Cold-chain dispatch platform for fragile health networks. The original
+  JALID algorithm jointly allocates short-dated lots to routes and departure
+  hours under passive cold-box thermal decay, lot expiry and stochastic
+  road-closure delay, with a worst-distance-band equity floor.
+keywords: [cold-chain, vaccine-logistics, routing, optimisation, humanitarian]

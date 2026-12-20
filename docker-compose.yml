@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    ports: ["8471:8471"]
+    environment:
+      JALID_API_TOKEN: "${JALID_API_TOKEN:-}"
+    volumes: ["jalid-data:/data"]
+  worker:
+    build: .
+    command: ["jalid", "worker", "--db", "/data/jalid.db"]
+    volumes: ["jalid-data:/data"]
+volumes:
+  jalid-data:

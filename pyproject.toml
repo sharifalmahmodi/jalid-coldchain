@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jalid-coldchain"
+version = "0.1.0"
+description = "Cold-chain dispatch platform: joint lot/route/departure optimisation under thermal decay, expiry and road-closure uncertainty (JALID algorithm)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sharif Ahmed Mohammed Musaed AL-MAHMODI" }]
+keywords = ["cold-chain", "vaccine-logistics", "routing", "optimisation",
+            "humanitarian", "arabic", "last-mile"]
+
+[project.scripts]
+jalid = "jalid.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+jalid = ["model.json"]
