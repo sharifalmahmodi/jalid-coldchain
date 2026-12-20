@@ -1,0 +1,240 @@
+{
+ "network": {
+  "facilities": 4009,
+  "by_kind": {
+   "pharmacy": 753,
+   "hospital": 566,
+   "clinic": 2641,
+   "doctors": 49
+  },
+  "by_hub_band": {
+   "Sanaa": {
+    "near": 1004,
+    "mid": 192,
+    "far": 422,
+    "beyond": 345
+   },
+   "Ibb": {
+    "near": 100,
+    "mid": 209,
+    "far": 251,
+    "beyond": 74
+   },
+   "Taiz": {
+    "near": 126,
+    "mid": 190,
+    "far": 67,
+    "beyond": 0
+   },
+   "Hodeidah": {
+    "near": 81,
+    "mid": 55,
+    "far": 181,
+    "beyond": 1
+   },
+   "Aden": {
+    "near": 90,
+    "mid": 29,
+    "far": 68,
+    "beyond": 97
+   },
+   "Mukalla": {
+    "near": 27,
+    "mid": 30,
+    "far": 55,
+    "beyond": 315
+   }
+  }
+ },
+ "data": {
+  "facilities_source": "OpenStreetMap via Overpass (ODbL)",
+  "temperature_source": "Open-Meteo archive hourly temperature_2m 2023-2024, Asia/Aden",
+  "modeled": "demand, lots, fleet, road factor/speed, closure delays, cold-box parameters"
+ },
+ "validation_tuning": {
+  "cw_beta_5.0": {
+   "usable_rate": 0.8987,
+   "worst_band_coverage": 0.7814,
+   "km": 1405.826,
+   "spoiled_thermal": 263.9583,
+   "expired_in_transit": 535.8125,
+   "unassigned": 1.9167,
+   "episodes_x_draws": 48
+  },
+  "cw_beta_15.0": {
+   "usable_rate": 0.8987,
+   "worst_band_coverage": 0.7814,
+   "km": 1405.826,
+   "spoiled_thermal": 263.9583,
+   "expired_in_transit": 535.8125,
+   "unassigned": 1.9167,
+   "episodes_x_draws": 48
+  },
+  "cw_beta_40.0": {
+   "usable_rate": 0.8987,
+   "worst_band_coverage": 0.7814,
+   "km": 1405.826,
+   "spoiled_thermal": 263.9583,
+   "expired_in_transit": 535.8125,
+   "unassigned": 1.9167,
+   "episodes_x_draws": 48
+  },
+  "jalid_lambda_0.35": {
+   "usable_rate": 0.93,
+   "worst_band_coverage": 0.8188,
+   "km": 1480.8139,
+   "spoiled_thermal": 269.75,
+   "expired_in_transit": 189.375,
+   "unassigned": 2.375,
+   "episodes_x_draws": 48
+  },
+  "jalid_lambda_1.0": {
+   "usable_rate": 0.9271,
+   "worst_band_coverage": 0.8135,
+   "km": 1451.2754,
+   "spoiled_thermal": 277.375,
+   "expired_in_transit": 233.6042,
+   "unassigned": 2.25,
+   "episodes_x_draws": 48
+  },
+  "jalid_lambda_2.5": {
+   "usable_rate": 0.9241,
+   "worst_band_coverage": 0.7905,
+   "km": 1368.846,
+   "spoiled_thermal": 245.5,
+   "expired_in_transit": 268.4583,
+   "unassigned": 2.75,
+   "episodes_x_draws": 48
+  }
+ },
+ "chosen": {
+  "cw_thermal_beta": 5.0,
+  "jalid_lambda_km": 0.35
+ },
+ "test": {
+  "nn_fefo": {
+   "usable_rate": 0.8615,
+   "worst_band_coverage": 0.6093,
+   "km": 1353.4953,
+   "spoiled_thermal": 195.1597,
+   "expired_in_transit": 1036.0347,
+   "unassigned": 3.0208,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 0.01
+  },
+  "cw_plain": {
+   "usable_rate": 0.8346,
+   "worst_band_coverage": 0.7202,
+   "km": 1435.0277,
+   "spoiled_thermal": 693.9236,
+   "expired_in_transit": 1502.9444,
+   "unassigned": 1.625,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 0.01
+  },
+  "cw_thermal_adapted": {
+   "usable_rate": 0.8795,
+   "worst_band_coverage": 0.776,
+   "km": 1435.0277,
+   "spoiled_thermal": 597.4306,
+   "expired_in_transit": 653.4306,
+   "unassigned": 1.625,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 0.03
+  },
+  "jalid": {
+   "usable_rate": 0.9069,
+   "worst_band_coverage": 0.8033,
+   "km": 1449.7619,
+   "spoiled_thermal": 621.5278,
+   "expired_in_transit": 218.4931,
+   "unassigned": 2.1458,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 2.38
+  },
+  "jalid_no_equity": {
+   "usable_rate": 0.9106,
+   "worst_band_coverage": 0.748,
+   "km": 1383.2438,
+   "spoiled_thermal": 501.7778,
+   "expired_in_transit": 251.4514,
+   "unassigned": 2.3542,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 2.46
+  },
+  "jalid_no_uncertainty": {
+   "usable_rate": 0.9037,
+   "worst_band_coverage": 0.8083,
+   "km": 1456.4757,
+   "spoiled_thermal": 680.6736,
+   "expired_in_transit": 254.5764,
+   "unassigned": 2.125,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 0.8
+  },
+  "jalid_no_departure_opt": {
+   "usable_rate": 0.8922,
+   "worst_band_coverage": 0.7944,
+   "km": 1481.1515,
+   "spoiled_thermal": 724.9097,
+   "expired_in_transit": 303.2708,
+   "unassigned": 2.2083,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 2.19
+  },
+  "jalid_survival_lots": {
+   "usable_rate": 0.8915,
+   "worst_band_coverage": 0.8016,
+   "km": 1440.7872,
+   "spoiled_thermal": 806.6319,
+   "expired_in_transit": 384.1597,
+   "unassigned": 2.3958,
+   "episodes_x_draws": 144,
+   "seconds_per_episode": 2.92
+  }
+ },
+ "forecast_day_ahead_mae_c": {
+  "Sanaa": {
+   "harmonic_ar": 1.536,
+   "harmonic_hybrid": 1.018,
+   "persistence": 1.051,
+   "climatology": 2.75
+  },
+  "Ibb": {
+   "harmonic_ar": 1.465,
+   "harmonic_hybrid": 0.944,
+   "persistence": 0.984,
+   "climatology": 2.215
+  },
+  "Taiz": {
+   "harmonic_ar": 1.476,
+   "harmonic_hybrid": 0.917,
+   "persistence": 0.938,
+   "climatology": 2.503
+  },
+  "Hodeidah": {
+   "harmonic_ar": 0.881,
+   "harmonic_hybrid": 0.628,
+   "persistence": 0.667,
+   "climatology": 2.43
+  },
+  "Aden": {
+   "harmonic_ar": 0.964,
+   "harmonic_hybrid": 0.71,
+   "persistence": 0.751,
+   "climatology": 2.52
+  },
+  "Mukalla": {
+   "harmonic_ar": 0.952,
+   "harmonic_hybrid": 0.792,
+   "persistence": 0.848,
+   "climatology": 2.709
+  },
+  "mean": {
+   "harmonic_ar": 1.212,
+   "harmonic_hybrid": 0.835,
+   "persistence": 0.873,
+   "climatology": 2.521
+  }
+ }
+}

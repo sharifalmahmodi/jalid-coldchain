@@ -1,0 +1,6 @@
+{
+ "plan_seconds_n20": 0.93,
+ "plan_seconds_n40": 2.49,
+ "plan_seconds_n80": 5.42,
+ "api_stats_req_per_sec": 1242
+}
