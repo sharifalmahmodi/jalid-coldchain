@@ -18,12 +18,23 @@ modeled demand/lots/fleet/road-closure delays (disclosed in
 
 | Policy | Usable doses | Worst-band coverage | km/day |
 |---|---:|---:|---:|
-| Nearest-neighbour + FEFO | 86.2% | 60.9% | 1353 |
-| Clarke–Wright (1964, plain) | 83.5% | 72.0% | 1435 |
-| Clarke–Wright, thermally adapted | 87.9% | 77.6% | 1435 |
-| **JALID (this project)** | **90.7%** | **80.3%** | **1450** |
+| Nearest-neighbour + FEFO | 85.9% | 60.8% | 1353 |
+| Clarke–Wright (1964, plain) | 82.4% | 70.7% | 1435 |
+| Clarke–Wright, thermally adapted | 87.2% | 76.1% | 1435 |
+| **JALID (this project)** | **89.8%** | **78.6%** | **1447** |
 
 ![Benchmark table](docs/screenshots/02-benchmark.png)
+
+Thermal-model fidelity (0.2.0): degree-hours are now integrated with the
+exact Newton-law solution per ambient segment. The pre-0.2.0 approximation
+(instantaneous ambient in the constant-ambient closed form) under-counted
+damage by 0.60 degree-hours MAE and flipped survival classification on
+3.5% of trip x budget cells across 56,700 trips on real hourly ambient
+([docs/thermal-fidelity.json](docs/thermal-fidelity.json),
+`scripts/thermal_benchmark.py`). The table above is re-run under the
+corrected physics (JALID 90.7% -> 89.8%; ordering unchanged).
+
+![Thermal fidelity](docs/screenshots/04-thermal-fidelity.png)
 ![Real facility network and planned routes](docs/screenshots/03-network-routes.png)
 
 Day-ahead temperature forecast (the curve the thermal model integrates):

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jalid-coldchain"
-version = "0.1.0"
+version = "0.2.0"
 description = "Cold-chain dispatch platform: joint lot/route/departure optimisation under thermal decay, expiry and road-closure uncertainty (JALID algorithm)"
 readme = "README.md"
 requires-python = ">=3.10"
