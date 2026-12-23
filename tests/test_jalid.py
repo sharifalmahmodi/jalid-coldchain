@@ -55,6 +55,32 @@ def test_degree_hours_cap_early_exit():
     assert 1.0 < capped < full
 
 
+def test_degree_hours_constant_ambient_matches_closed_form():
+    # Exact integrator must reproduce the analytic constant-ambient result.
+    import math
+    for amb, k, dur in [(35, 0.045, 14), (28, 0.035, 20), (40, 0.055, 9)]:
+        s = -math.log((amb - 8) / (amb - 4)) / k
+        h = dur - 6
+        expected = (amb - 8) * (h - s) + (amb - 4) / k * (
+            math.exp(-k * h) - math.exp(-k * s))
+        assert abs(degree_hours(dur, 0, lambda _h: amb, k) - expected) < 1e-9
+
+
+def test_degree_hours_remembers_hot_afternoon():
+    # Regression (0.2.0): a trip through a hot afternoon into a cool evening
+    # must accumulate more damage than the same trip at the evening ambient
+    # throughout; the pre-0.2.0 instantaneous-ambient form scored them alike.
+    hot_then_cool = lambda h: 38.0 if 12 <= h % 24 < 18 else 22.0
+    cool_all_day = lambda h: 22.0
+    assert degree_hours(22, 8, hot_then_cool, 0.045) > \
+        degree_hours(22, 8, cool_all_day, 0.045) + 0.5
+    # And a cool morning before a hot noon must not be scored as hot all along.
+    cool_then_hot = lambda h: 38.0 if h % 24 >= 12 else 22.0
+    hot_all_day = lambda h: 38.0
+    assert degree_hours(20, 4, cool_then_hot, 0.045) < \
+        degree_hours(20, 4, hot_all_day, 0.045) - 0.5
+
+
 def test_mkt_between_min_max():
     mkt = mean_kinetic_temperature([2, 4, 6, 8, 12])
     assert 2 < mkt < 12
