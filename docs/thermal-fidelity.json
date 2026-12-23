@@ -1,0 +1,20 @@
+{
+ "protocol": "Open-Meteo hourly ambient 2023-2024, six hubs, every 7th day; departures 4-14h, durations 7-16h, k in {0.035,0.045,0.055}, budgets {1.5,3,6,10}",
+ "trips": 56700,
+ "pre_020_vs_exact": {
+  "mean_signed_degree_hours": -0.5823,
+  "mae_degree_hours": 0.6024,
+  "p95_abs_degree_hours": 3.1045,
+  "max_abs_degree_hours": 11.7908,
+  "survival_flip_rate_pct": 3.525,
+  "mean_signed_by_departure_hour": {
+   "4": -0.438,
+   "6": -0.867,
+   "8": -0.847,
+   "10": -0.603,
+   "12": -0.415,
+   "14": -0.323
+  }
+ },
+ "shipped_020": "exact per-segment Newton-law integrator; matches the analytic reference on this grid to <1e-9 degree-hours and the constant-ambient closed form exactly (tests/test_jalid.py)"
+}

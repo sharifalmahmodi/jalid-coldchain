@@ -20,16 +20,21 @@
 
 ## Held-out test results (mean per dispatch day)
 
+Re-run in 0.2.0 under the exact Newton-law thermal integrator (see
+`thermal-fidelity.json`): the pre-0.2.0 approximation under-counted
+degree-hours, so usable rates moved down ~1 point for every policy
+(JALID 90.7% -> 89.8%) with ordering and ablation readings unchanged.
+
 | Policy | Usable | Worst-band | km | Spoiled (thermal) | Expired | Unassigned |
 |---|---:|---:|---:|---:|---:|---:|
-| Nearest-neighbour + FEFO | 86.2% | 60.9% | 1353 | 195 | 1036 | 3.0 |
-| Clarke–Wright plain (1964) | 83.5% | 72.0% | 1435 | 694 | 1503 | 1.6 |
-| Clarke–Wright thermally adapted | 87.9% | 77.6% | 1435 | 597 | 653 | 1.6 |
-| **JALID** | 90.7% | 80.3% | 1450 | 622 | 218 | 2.1 |
-| JALID − equity weight | 91.1% | 74.8% | 1383 | 502 | 251 | 2.4 |
-| JALID − uncertainty scenarios | 90.4% | 80.8% | 1456 | 681 | 255 | 2.1 |
-| JALID − departure optimisation | 89.2% | 79.4% | 1481 | 725 | 303 | 2.2 |
-| JALID with survival lot matching (ablation) | 89.1% | 80.2% | 1441 | 807 | 384 | 2.4 |
+| Nearest-neighbour + FEFO | 85.9% | 60.8% | 1353 | 249 | 1036 | 3.0 |
+| Clarke–Wright plain (1964) | 82.4% | 70.7% | 1435 | 895 | 1503 | 1.6 |
+| Clarke–Wright thermally adapted | 87.2% | 76.1% | 1435 | 733 | 653 | 1.6 |
+| **JALID** | 89.8% | 78.6% | 1447 | 792 | 226 | 2.1 |
+| JALID − equity weight | 90.3% | 73.6% | 1380 | 634 | 259 | 2.4 |
+| JALID − uncertainty scenarios | 89.4% | 79.1% | 1456 | 864 | 255 | 2.1 |
+| JALID − departure optimisation | 88.3% | 77.7% | 1481 | 897 | 311 | 2.2 |
+| JALID with survival lot matching (ablation) | 88.3% | 78.8% | 1438 | 966 | 392 | 2.4 |
 
 Reading the ablations honestly: the equity weight trades a small amount of
 usable doses for worst-band coverage; uncertainty scenarios and departure

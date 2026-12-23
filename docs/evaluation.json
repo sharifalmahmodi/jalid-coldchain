@@ -53,55 +53,55 @@
  },
  "validation_tuning": {
   "cw_beta_5.0": {
-   "usable_rate": 0.8987,
-   "worst_band_coverage": 0.7814,
+   "usable_rate": 0.8898,
+   "worst_band_coverage": 0.7723,
    "km": 1405.826,
-   "spoiled_thermal": 263.9583,
+   "spoiled_thermal": 446.9167,
    "expired_in_transit": 535.8125,
    "unassigned": 1.9167,
    "episodes_x_draws": 48
   },
   "cw_beta_15.0": {
-   "usable_rate": 0.8987,
-   "worst_band_coverage": 0.7814,
+   "usable_rate": 0.8898,
+   "worst_band_coverage": 0.7723,
    "km": 1405.826,
-   "spoiled_thermal": 263.9583,
+   "spoiled_thermal": 446.9167,
    "expired_in_transit": 535.8125,
    "unassigned": 1.9167,
    "episodes_x_draws": 48
   },
   "cw_beta_40.0": {
-   "usable_rate": 0.8987,
-   "worst_band_coverage": 0.7814,
+   "usable_rate": 0.8898,
+   "worst_band_coverage": 0.7723,
    "km": 1405.826,
-   "spoiled_thermal": 263.9583,
+   "spoiled_thermal": 446.9167,
    "expired_in_transit": 535.8125,
    "unassigned": 1.9167,
    "episodes_x_draws": 48
   },
   "jalid_lambda_0.35": {
-   "usable_rate": 0.93,
-   "worst_band_coverage": 0.8188,
-   "km": 1480.8139,
-   "spoiled_thermal": 269.75,
+   "usable_rate": 0.9186,
+   "worst_band_coverage": 0.8005,
+   "km": 1480.1097,
+   "spoiled_thermal": 501.7083,
    "expired_in_transit": 189.375,
    "unassigned": 2.375,
    "episodes_x_draws": 48
   },
   "jalid_lambda_1.0": {
-   "usable_rate": 0.9271,
-   "worst_band_coverage": 0.8135,
+   "usable_rate": 0.9154,
+   "worst_band_coverage": 0.7966,
    "km": 1451.2754,
-   "spoiled_thermal": 277.375,
+   "spoiled_thermal": 516.0208,
    "expired_in_transit": 233.6042,
    "unassigned": 2.25,
    "episodes_x_draws": 48
   },
   "jalid_lambda_2.5": {
-   "usable_rate": 0.9241,
-   "worst_band_coverage": 0.7905,
+   "usable_rate": 0.9146,
+   "worst_band_coverage": 0.7795,
    "km": 1368.846,
-   "spoiled_thermal": 245.5,
+   "spoiled_thermal": 451.4167,
    "expired_in_transit": 268.4583,
    "unassigned": 2.75,
    "episodes_x_draws": 48
@@ -113,84 +113,84 @@
  },
  "test": {
   "nn_fefo": {
-   "usable_rate": 0.8615,
-   "worst_band_coverage": 0.6093,
+   "usable_rate": 0.8586,
+   "worst_band_coverage": 0.6078,
    "km": 1353.4953,
-   "spoiled_thermal": 195.1597,
+   "spoiled_thermal": 249.2778,
    "expired_in_transit": 1036.0347,
    "unassigned": 3.0208,
    "episodes_x_draws": 144,
    "seconds_per_episode": 0.01
   },
   "cw_plain": {
-   "usable_rate": 0.8346,
-   "worst_band_coverage": 0.7202,
+   "usable_rate": 0.8244,
+   "worst_band_coverage": 0.7073,
    "km": 1435.0277,
-   "spoiled_thermal": 693.9236,
+   "spoiled_thermal": 894.5278,
    "expired_in_transit": 1502.9444,
    "unassigned": 1.625,
    "episodes_x_draws": 144,
    "seconds_per_episode": 0.01
   },
   "cw_thermal_adapted": {
-   "usable_rate": 0.8795,
-   "worst_band_coverage": 0.776,
+   "usable_rate": 0.8722,
+   "worst_band_coverage": 0.7607,
    "km": 1435.0277,
-   "spoiled_thermal": 597.4306,
+   "spoiled_thermal": 733.1736,
    "expired_in_transit": 653.4306,
    "unassigned": 1.625,
    "episodes_x_draws": 144,
-   "seconds_per_episode": 0.03
+   "seconds_per_episode": 0.02
   },
   "jalid": {
-   "usable_rate": 0.9069,
-   "worst_band_coverage": 0.8033,
-   "km": 1449.7619,
-   "spoiled_thermal": 621.5278,
-   "expired_in_transit": 218.4931,
+   "usable_rate": 0.8977,
+   "worst_band_coverage": 0.7859,
+   "km": 1446.8537,
+   "spoiled_thermal": 792.3681,
+   "expired_in_transit": 225.8681,
    "unassigned": 2.1458,
    "episodes_x_draws": 144,
-   "seconds_per_episode": 2.38
+   "seconds_per_episode": 1.54
   },
   "jalid_no_equity": {
-   "usable_rate": 0.9106,
-   "worst_band_coverage": 0.748,
-   "km": 1383.2438,
-   "spoiled_thermal": 501.7778,
-   "expired_in_transit": 251.4514,
+   "usable_rate": 0.9034,
+   "worst_band_coverage": 0.7361,
+   "km": 1380.3356,
+   "spoiled_thermal": 633.8681,
+   "expired_in_transit": 258.8264,
    "unassigned": 2.3542,
    "episodes_x_draws": 144,
-   "seconds_per_episode": 2.46
+   "seconds_per_episode": 1.59
   },
   "jalid_no_uncertainty": {
-   "usable_rate": 0.9037,
-   "worst_band_coverage": 0.8083,
+   "usable_rate": 0.8944,
+   "worst_band_coverage": 0.7914,
    "km": 1456.4757,
-   "spoiled_thermal": 680.6736,
+   "spoiled_thermal": 864.2778,
    "expired_in_transit": 254.5764,
    "unassigned": 2.125,
    "episodes_x_draws": 144,
-   "seconds_per_episode": 0.8
+   "seconds_per_episode": 0.74
   },
   "jalid_no_departure_opt": {
-   "usable_rate": 0.8922,
-   "worst_band_coverage": 0.7944,
-   "km": 1481.1515,
-   "spoiled_thermal": 724.9097,
-   "expired_in_transit": 303.2708,
+   "usable_rate": 0.883,
+   "worst_band_coverage": 0.7774,
+   "km": 1481.4945,
+   "spoiled_thermal": 897.3681,
+   "expired_in_transit": 310.9514,
    "unassigned": 2.2083,
    "episodes_x_draws": 144,
-   "seconds_per_episode": 2.19
+   "seconds_per_episode": 1.46
   },
   "jalid_survival_lots": {
-   "usable_rate": 0.8915,
-   "worst_band_coverage": 0.8016,
-   "km": 1440.7872,
-   "spoiled_thermal": 806.6319,
-   "expired_in_transit": 384.1597,
+   "usable_rate": 0.8829,
+   "worst_band_coverage": 0.7878,
+   "km": 1437.8305,
+   "spoiled_thermal": 966.0417,
+   "expired_in_transit": 391.5347,
    "unassigned": 2.3958,
    "episodes_x_draws": 144,
-   "seconds_per_episode": 2.92
+   "seconds_per_episode": 2.02
   }
  },
  "forecast_day_ahead_mae_c": {
