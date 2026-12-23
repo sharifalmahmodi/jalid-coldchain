@@ -33,17 +33,44 @@ def degree_hours(arrival_hour: float, depart_hour: float,
     """Integrate max(0, T_box - 8C) from packing (departure) to arrival.
 
     ambient_at(hour_of_day) -> ambient temperature C (forecast or realised).
+
+    The box temperature follows Newton's law dT/dt = k(T_amb(t) - T) after
+    the ice hold, integrated exactly per segment: ambient is sampled at each
+    segment midpoint and held constant over the segment, the exponential
+    step and the degree-hour integral (including the closed-form 8C
+    crossing) are analytic. Segments align to hour boundaries so hourly
+    ambient series are integrated exactly. (Before 0.2.0 this applied the
+    constant-ambient closed form with the instantaneous ambient, which
+    under-counted damage on trips through a hot afternoon into a cool
+    evening; see docs/thermal-fidelity.json.)
     """
-    total = 0.0
-    t = depart_hour
-    while t < arrival_hour:
-        h = min(step, arrival_hour - t)
-        mid = t + h / 2
-        tb = box_temperature(mid - depart_hour, ambient_at(mid % 24), k)
-        total += max(0.0, tb - LIMIT_C) * h
+    t = depart_hour + ICE_HOLD_HOURS
+    if arrival_hour <= t:
+        return 0.0
+    temp, total = BOX_START_C, 0.0
+    while t < arrival_hour - 1e-12:
+        seg_end = min(arrival_hour, t + step, math.floor(t) + 1.0)
+        if seg_end <= t:
+            seg_end = min(arrival_hour, t + step)
+        amb = ambient_at((t + seg_end) / 2 % 24)
+        h = seg_end - t
+        end_temp = amb - (amb - temp) * math.exp(-k * h)
+
+        def integ(s0: float, s1: float) -> float:
+            return (amb - LIMIT_C) * (s1 - s0) + (amb - temp) / k * (
+                math.exp(-k * s1) - math.exp(-k * s0))
+
+        lo, hi = temp - LIMIT_C, end_temp - LIMIT_C
+        if lo > 0 and hi > 0:
+            total += integ(0.0, h)
+        elif lo > 0 or hi > 0:
+            ratio = (amb - LIMIT_C) / (amb - temp)
+            if 0 < ratio < 1:
+                s_star = -math.log(ratio) / k
+                total += integ(0.0, s_star) if lo > 0 else integ(s_star, h)
         if cap is not None and total > cap:
             return total
-        t += h
+        temp, t = end_temp, seg_end
     return total
 
 
