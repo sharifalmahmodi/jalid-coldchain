@@ -201,3 +201,50 @@ def test_ablation_flags_run():
                 JalidConfig(survival_lots=False)):
         plan = plan_jalid(DEPOT, "Sanaa", facs, lots, vehicles, ambient, cfg)
         assert plan.routes
+
+
+def test_duplicate_ids_refused():
+    # Regression (0.3.0): duplicate lot_id silently discarded one lot
+    # record (400 of 800 doses planned); duplicate fid made stops and
+    # unassigned ambiguous. Both must now refuse by name, in JALID and
+    # in the classical baselines.
+    import pytest
+    from jalid.domain import InputContractError
+    facs, lots, vehicles, ambient = sample_day()
+    dup_lots = [Lot("L1", 400, 200.0, 10.0), Lot("L1", 400, 5.0, 10.0)]
+    with pytest.raises(InputContractError, match="duplicate lot id"):
+        plan_jalid(DEPOT, "Sanaa", facs, dup_lots, vehicles, ambient)
+    dup_facs = facs + [Facility(facs[0].fid, "Copy", "clinic",
+                                 facs[0].lat, facs[0].lon, 100, "near")]
+    with pytest.raises(InputContractError, match="duplicate facility id"):
+        plan_jalid(DEPOT, "Sanaa", dup_facs, lots, vehicles, ambient)
+    with pytest.raises(InputContractError, match="duplicate facility id"):
+        nearest_neighbour(DEPOT, "Sanaa", dup_facs, lots, vehicles)
+    with pytest.raises(InputContractError, match="duplicate lot id"):
+        clarke_wright(DEPOT, "Sanaa", facs, dup_lots, vehicles, ambient)
+    dup_vehs = vehicles + [Vehicle(vehicles[0].vid, 1000)]
+    with pytest.raises(InputContractError, match="duplicate vehicle id"):
+        plan_jalid(DEPOT, "Sanaa", facs, lots, dup_vehs, ambient)
+
+
+def test_invalid_quantities_refused():
+    import pytest
+    from jalid.domain import InputContractError
+    facs, lots, vehicles, ambient = sample_day()
+    bad = [Facility("FX", "Bad", "clinic", DEPOT[0], DEPOT[1], -5, "near")]
+    with pytest.raises(InputContractError, match="demand"):
+        plan_jalid(DEPOT, "Sanaa", bad, lots, vehicles, ambient)
+    nan_fac = [Facility("FX", "Bad", "clinic", float("nan"), DEPOT[1], 5, "near")]
+    with pytest.raises(InputContractError, match="lat"):
+        plan_jalid(DEPOT, "Sanaa", nan_fac, lots, vehicles, ambient)
+    with pytest.raises(InputContractError, match="coldbox_k"):
+        plan_jalid(DEPOT, "Sanaa", facs, lots,
+                   [Vehicle("V1", 1000, coldbox_k=0.0)], ambient)
+
+
+def test_zero_quantities_still_legal():
+    facs, lots, vehicles, ambient = sample_day()
+    facs = facs + [Facility("FZERO", "Zero", "clinic",
+                             DEPOT[0], DEPOT[1], 0, "near")]
+    plan = plan_jalid(DEPOT, "Sanaa", facs, lots, vehicles, ambient)
+    assert plan.routes
