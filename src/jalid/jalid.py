@@ -34,7 +34,7 @@ import random
 from dataclasses import dataclass
 
 from .domain import (MAX_ROUTE_HOURS, SERVICE_MIN, Facility, Lot, Plan, Route,
-                     Stop, Vehicle, road_km)
+                     Stop, Vehicle, road_km, validate_inputs)
 from .routing import (clarke_wright, leg_hours, nearest_neighbour,
                       route_duration, route_km)
 from .thermal import degree_hours
@@ -111,6 +111,7 @@ def plan_jalid(depot, depot_name, facilities: list[Facility], lots: list[Lot],
                vehicles: list[Vehicle], ambient_at,
                cfg: JalidConfig | None = None) -> Plan:
     cfg = cfg or JalidConfig()
+    validate_inputs(facilities, lots, vehicles)
     rng = random.Random(cfg.seed)
     surv = _Survival(ambient_at, delay_scenarios(cfg.scenarios, rng), cfg)
     routes = [Route(v, 6.0) for v in vehicles]

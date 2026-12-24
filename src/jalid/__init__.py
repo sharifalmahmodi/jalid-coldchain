@@ -7,7 +7,7 @@ from .domain import Facility, Lot, Plan, Route, Stop, Vehicle
 from .jalid import JalidConfig, plan_jalid
 from .thermal import degree_hours, mean_kinetic_temperature
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = ["Facility", "Lot", "Plan", "Route", "Stop", "Vehicle",
            "JalidConfig", "plan_jalid", "degree_hours",
            "mean_kinetic_temperature", "__version__"]

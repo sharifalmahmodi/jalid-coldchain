@@ -10,7 +10,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .domain import Facility, Lot, Vehicle
+from .domain import Facility, InputContractError, Lot, Vehicle
 from .jalid import JalidConfig, plan_jalid
 from .report import arabic_manifest, plan_to_dict
 from .simulator import HUBS, band_of
@@ -82,9 +82,12 @@ def make_handler(store: Store):
                                     float(v.get("coldbox_k", 0.045)))
                             for v in body["vehicles"]]
                 temps = body.get("hourly_temps") or [26.0] * 24
-                plan = plan_jalid(depot, hub, facilities, lots, vehicles,
-                                  lambda h: temps[int(h) % 24],
-                                  JalidConfig(seed=int(body.get("seed", 7))))
+                try:
+                    plan = plan_jalid(depot, hub, facilities, lots, vehicles,
+                                      lambda h: temps[int(h) % 24],
+                                      JalidConfig(seed=int(body.get("seed", 7))))
+                except InputContractError as exc:
+                    return self._send(400, {"error": str(exc)})
                 payload = plan_to_dict(plan)
                 pid = store.save_plan(hub, payload, plan.planned_doses())
                 store.audit("api", "plan_created", f"hub={hub} plan={pid}")

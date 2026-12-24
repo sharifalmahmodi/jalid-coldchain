@@ -88,3 +88,58 @@ class Plan:
 
     def planned_doses(self) -> int:
         return sum(r.load for r in self.routes)
+
+
+class InputContractError(ValueError):
+    """Raised when a dispatch day violates the identity/input contract."""
+
+
+def validate_inputs(facilities, lots, vehicles) -> None:
+    """Refuse ambiguous or impossible dispatch days instead of planning
+    silently on collapsed records (0.3.0).
+
+    Facilities, lots and vehicles are keyed by id throughout the planner;
+    before 0.3.0 a duplicate lot_id silently discarded one lot record
+    (400 of 800 doses planned in the identity benchmark) and duplicate
+    facility ids made stops/unassigned ambiguous. Negative demand and
+    non-finite coordinates were accepted and quietly dropped. IDs must be
+    non-empty and unique; quantities finite and non-negative; coordinates
+    in range. Zero demand/doses/capacity remain legal (reported unassigned
+    or unused, never invented).
+    """
+    def check_ids(items, attr, label):
+        seen = set()
+        for it in items:
+            ident = getattr(it, attr)
+            if not isinstance(ident, str) or not ident.strip():
+                raise InputContractError(f"{label} id must be a non-empty string")
+            if ident in seen:
+                raise InputContractError(f"duplicate {label} id: {ident!r}")
+            seen.add(ident)
+
+    def finite_nonneg(value, label):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value) or value < 0:
+            raise InputContractError(f"{label} must be finite and >= 0, got {value!r}")
+
+    check_ids(facilities, "fid", "facility")
+    check_ids(lots, "lot_id", "lot")
+    check_ids(vehicles, "vid", "vehicle")
+    for f in facilities:
+        if not (isinstance(f.lat, (int, float)) and math.isfinite(f.lat)
+                and -90 <= f.lat <= 90):
+            raise InputContractError(f"facility {f.fid!r} lat out of range: {f.lat!r}")
+        if not (isinstance(f.lon, (int, float)) and math.isfinite(f.lon)
+                and -180 <= f.lon <= 180):
+            raise InputContractError(f"facility {f.fid!r} lon out of range: {f.lon!r}")
+        finite_nonneg(f.demand, f"facility {f.fid!r} demand")
+    for lot in lots:
+        finite_nonneg(lot.doses, f"lot {lot.lot_id!r} doses")
+        finite_nonneg(lot.expiry_hours, f"lot {lot.lot_id!r} expiry_hours")
+        finite_nonneg(lot.thermal_budget, f"lot {lot.lot_id!r} thermal_budget")
+    for v in vehicles:
+        finite_nonneg(v.capacity, f"vehicle {v.vid!r} capacity")
+        if not (isinstance(v.coldbox_k, (int, float))
+                and math.isfinite(v.coldbox_k) and v.coldbox_k > 0):
+            raise InputContractError(
+                f"vehicle {v.vid!r} coldbox_k must be finite and > 0, got {v.coldbox_k!r}")

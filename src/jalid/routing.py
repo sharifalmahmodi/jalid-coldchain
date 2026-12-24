@@ -8,7 +8,7 @@ FEFO lots) is kept as the unmodified before-version for measurement.
 from __future__ import annotations
 
 from .domain import (MAX_ROUTE_HOURS, SERVICE_MIN, SPEED_KMH, Facility, Lot,
-                     Plan, Route, Stop, Vehicle, road_km)
+                     Plan, Route, Stop, Vehicle, road_km, validate_inputs)
 from .thermal import degree_hours
 
 
@@ -112,6 +112,7 @@ def _assign_lots_survival(plan: Plan, lots: list[Lot], ambient_at) -> None:
 
 def nearest_neighbour(depot, depot_name, facilities, lots, vehicles,
                       depart_hour=8.0) -> Plan:
+    validate_inputs(facilities, lots, vehicles)
     plan = Plan(depot, depot_name)
     pool = list(facilities)
     for veh in vehicles:
@@ -143,6 +144,7 @@ def clarke_wright(depot, depot_name, facilities, lots, vehicles, ambient_at,
     """Parallel Clarke-Wright savings. thermal_beta=0 is the original 1964
     method; beta>0 is Jalid's adapted variant (savings in km minus beta times
     added degree-hours of exposure for the merged tail stop)."""
+    validate_inputs(facilities, lots, vehicles)
     fac = {f.fid: f for f in facilities}
     routes: dict[str, list[str]] = {f.fid: [f.fid] for f in facilities}
     load = {f.fid: f.demand for f in facilities}
