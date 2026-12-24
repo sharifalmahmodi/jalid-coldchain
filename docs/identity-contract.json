@@ -1,0 +1,30 @@
+{
+ "protocol": "duplicate-id and invalid-input cases against plan_jalid; legacy arithmetic replayed from the pre-0.3.0 dict keying; OSM grounding from the real Yemen facilities file",
+ "osm_grounding": {
+  "osm_elements": 4009,
+  "by_type": {
+   "node": 3915,
+   "way": 94
+  },
+  "note": "OSM node/way/relation ids are separate id spaces; a feed keyed by bare numeric id can collide across types, and merged registries can repeat ids"
+ },
+ "duplicate_lot_id": {
+  "lot_records": 2,
+  "total_doses": 800,
+  "legacy_allocatable_doses": 400,
+  "legacy_planned_doses_measured_pre_030": 400,
+  "shipped_030": "duplicate lot id: 'L1'"
+ },
+ "duplicate_facility_id": {
+  "shipped_030": "duplicate facility id: 'F1'"
+ },
+ "negative_demand": {
+  "legacy": "accepted; facility silently unassigned",
+  "shipped_030": "facility 'F1' demand must be finite and >= 0, got -300"
+ },
+ "nan_latitude": {
+  "legacy": "accepted; facility silently unassigned",
+  "shipped_030": "facility 'F1' lat out of range: nan"
+ },
+ "headline_benchmark": "unchanged: validation only refuses days that previously planned on collapsed or impossible records; valid days plan identically (JALID 89.8% usable, worst-band 78.6%, 1447 km/day)"
+}
