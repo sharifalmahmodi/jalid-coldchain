@@ -34,6 +34,15 @@ damage by 0.60 degree-hours MAE and flipped survival classification on
 `scripts/thermal_benchmark.py`). The table above is re-run under the
 corrected physics (JALID 90.7% -> 89.8%; ordering unchanged).
 
+Identity/input contract (0.3.0): duplicate facility/lot/vehicle ids and
+negative or non-finite quantities are now refused by name instead of
+planning silently on collapsed records — a duplicate lot_id previously
+discarded one lot record (400 of 800 doses planned in the benchmark);
+the API returns HTTP 400. Valid days plan identically, so the table
+above is unchanged ([docs/identity-contract.json](docs/identity-contract.json),
+`scripts/identity_benchmark.py`).
+
+![Identity contract](docs/screenshots/05-identity-contract.png)
 ![Thermal fidelity](docs/screenshots/04-thermal-fidelity.png)
 ![Real facility network and planned routes](docs/screenshots/03-network-routes.png)
 

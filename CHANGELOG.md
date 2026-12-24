@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-24
+
+- Identity/input contract: `validate_inputs` refuses duplicate
+  facility/lot/vehicle ids, empty ids, negative or non-finite
+  demand/doses/capacity/expiry/thermal budget, out-of-range coordinates
+  and non-positive coldbox_k, in JALID and both classical baselines;
+  the API returns HTTP 400. Before, a duplicate lot_id silently
+  discarded one lot record (400 of 800 doses planned) and negative
+  demand / NaN coordinates were accepted and quietly dropped.
+  Benchmark: `scripts/identity_benchmark.py`,
+  `docs/identity-contract.json`. Valid days plan identically;
+  headline benchmark unchanged.
+
 ## 0.2.0 — 2026-12-23
 - Thermal fidelity fix: `degree_hours` now integrates Newton's law
   dT/dt = k(T_amb(t) - T) exactly per ambient segment (analytic step and
