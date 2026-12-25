@@ -16,6 +16,13 @@
 - `GET /api/plans/<id>` → stored plan payload
 - `POST /api/jobs` (auth) → queue a planning job for the worker
 
+Plan requests (API, CLI file, worker job) share one strict contract
+(`jalid.request.parse_plan_request`, 0.4.0): whole-number doses/demand/
+capacity, finite numeric coordinates/temperatures, `hourly_temps` exactly
+24 values when supplied (absent = flat 26 °C), no unknown keys, known hub.
+Violations are refused by name: HTTP 400, CLI exit 3, worker job `failed`
+with the reason. `coldbox_k` and `seed` are honoured at every door.
+
 ## Python SDK
 `from jalid import plan_jalid, Facility, Lot, Vehicle` for in-process use;
 `from jalid.client import JalidClient` for the HTTP API. See `examples/`.

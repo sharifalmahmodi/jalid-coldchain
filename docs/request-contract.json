@@ -1,0 +1,132 @@
+{
+  "benchmark": "jalid request-contract 0.4.0",
+  "legacy": "in-script reproduction of 0.3.0 server/cli/worker parsing lines",
+  "mutations": [
+    {
+      "mutation": "nan_temps",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: hourly_temps[0] must be a finite number, got nan"
+    },
+    {
+      "mutation": "empty_temps_default",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: hourly_temps must have exactly 24 values, got 0"
+    },
+    {
+      "mutation": "typo_temps_key",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: request has unknown key(s) ['hourly_temp']; allowed: ['facilities', 'hourly_temps', 'hub', 'lots', 'seed', 'vehicles']"
+    },
+    {
+      "mutation": "short_temps_12",
+      "legacy_0_3_0_reproduction": "crash IndexError: list index out of range",
+      "fixed_0_4_0": "refused: hourly_temps must have exactly 24 values, got 12"
+    },
+    {
+      "mutation": "string_temp",
+      "legacy_0_3_0_reproduction": "crash TypeError: unsupported operand type(s) for -: 'str' and 'float'",
+      "fixed_0_4_0": "refused: hourly_temps[0] must be a finite number, got '45'"
+    },
+    {
+      "mutation": "implausible_temp_450",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: hourly_temps[0]=450.0 outside plausible range (-60.0, 60.0) C"
+    },
+    {
+      "mutation": "fractional_demand",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: facilities[0].demand must be a whole number, got 400.9"
+    },
+    {
+      "mutation": "string_demand",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: facilities[0].demand must be a whole number, got '400'"
+    },
+    {
+      "mutation": "bool_demand",
+      "legacy_0_3_0_reproduction": "accepted planned=300 unassigned=['F-far']",
+      "fixed_0_4_0": "refused: facilities[0].demand must be a whole number, got True"
+    },
+    {
+      "mutation": "fractional_doses",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: lots[0].doses must be a whole number, got 2000.9"
+    },
+    {
+      "mutation": "string_expiry",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: lots[0].expiry_hours must be a finite number, got '72'"
+    },
+    {
+      "mutation": "bool_thermal_budget",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: lots[0].thermal_budget must be a finite number, got True"
+    },
+    {
+      "mutation": "int_facility_id",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: facilities[0].id must be a non-empty string, got 5"
+    },
+    {
+      "mutation": "string_lat",
+      "legacy_0_3_0_reproduction": "crash TypeError: must be real number, not str",
+      "fixed_0_4_0": "refused: facilities[0].lat must be a finite number, got '16.2'"
+    },
+    {
+      "mutation": "bool_lat",
+      "legacy_0_3_0_reproduction": "accepted planned=300 unassigned=['F-far']",
+      "fixed_0_4_0": "refused: facilities[0].lat must be a finite number, got True"
+    },
+    {
+      "mutation": "unknown_hub",
+      "legacy_0_3_0_reproduction": "crash KeyError: 'Atlantis'",
+      "fixed_0_4_0": "refused: unknown hub 'Atlantis'; known hubs: ['Aden', 'Hodeidah', 'Ibb', 'Mukalla', 'Sanaa', 'Taiz']"
+    },
+    {
+      "mutation": "missing_lots",
+      "legacy_0_3_0_reproduction": "crash KeyError: 'lots'",
+      "fixed_0_4_0": "refused: request is missing required key(s) ['lots']"
+    },
+    {
+      "mutation": "typo_facility_key",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: facilities[0] has unknown key(s) ['demnad']; allowed: ['demand', 'id', 'kind', 'lat', 'lon', 'name']"
+    },
+    {
+      "mutation": "fractional_capacity",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: vehicles[0].capacity must be a whole number, got 1500.9"
+    },
+    {
+      "mutation": "string_seed",
+      "legacy_0_3_0_reproduction": "accepted planned=700 unassigned=[]",
+      "fixed_0_4_0": "refused: seed must be a whole number, got '7'"
+    },
+    {
+      "mutation": "facilities_not_list",
+      "legacy_0_3_0_reproduction": "crash TypeError: string indices must be integers, not 'str'",
+      "fixed_0_4_0": "refused: facilities must be a list, got dict"
+    },
+    {
+      "mutation": "body_not_object",
+      "legacy_0_3_0_reproduction": "crash AttributeError: 'list' object has no attribute 'get'",
+      "fixed_0_4_0": "refused: request must be an object, got list"
+    }
+  ],
+  "summary": {
+    "mutations_total": 22,
+    "legacy_silently_accepted": 15,
+    "legacy_unnamed_crashes": 7,
+    "fixed_refused_by_name": 22,
+    "control_valid_payload_identical": true,
+    "control_planned_doses": 700,
+    "control_unassigned": [],
+    "nan_temps_legacy_planned_doses": 1600,
+    "hot45_legacy_planned_doses": 1400,
+    "nan_temps_flip_doomed_to_planned": true,
+    "coldbox_divergence_legacy_server_planned": 1400,
+    "coldbox_divergence_legacy_cli_planned": 1600,
+    "coldbox_fixed_planned_all_doors": 1400,
+    "coldbox_fixed_matches_server": true
+  }
+}
