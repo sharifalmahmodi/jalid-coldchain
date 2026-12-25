@@ -43,7 +43,7 @@ def _demo(hub: str, seed: int) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="jalid", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    d = sub.add_parser("demo"); d.add_argument("--hub", default="Sanaa")
+    d = sub.add_parser("demo"); d.add_argument("--hub", default="Sanaa", choices=sorted(HUBS))
     d.add_argument("--seed", type=int, default=42)
     n = sub.add_parser("network"); n.add_argument("overpass_json")
     s = sub.add_parser("serve"); s.add_argument("--port", type=int, default=8471)
@@ -66,20 +66,18 @@ def main(argv: list[str] | None = None) -> int:
         run_forever(args.db)
         return 0
     if args.cmd == "plan":
-        from .domain import Facility, Lot, Vehicle, haversine_km
-        from .simulator import band_of
-        body = json.loads(Path(args.request_json).read_text(encoding="utf-8"))
-        hub = body.get("hub", "Sanaa"); depot = HUBS[hub]
-        facilities = [Facility(str(f["id"]), f.get("name", ""), f["kind"],
-                               f["lat"], f["lon"], int(f["demand"]),
-                               band_of(haversine_km(depot, (f["lat"], f["lon"]))))
-                      for f in body["facilities"]]
-        lots = [Lot(l["lot_id"], int(l["doses"]), float(l["expiry_hours"]),
-                    float(l["thermal_budget"])) for l in body["lots"]]
-        vehicles = [Vehicle(v["vid"], int(v["capacity"])) for v in body["vehicles"]]
-        temps = body.get("hourly_temps") or [26.0] * 24
-        plan = plan_jalid(depot, hub, facilities, lots, vehicles,
-                          lambda h: temps[int(h) % 24])
+        from .domain import InputContractError
+        from .jalid import JalidConfig
+        from .request import parse_plan_request
+        try:
+            body = json.loads(Path(args.request_json).read_text(encoding="utf-8"))
+            req = parse_plan_request(body)
+        except (OSError, json.JSONDecodeError, InputContractError) as exc:
+            print(f"request refused: {exc}", file=sys.stderr)
+            return 3
+        plan = plan_jalid(req.depot, req.hub, req.facilities, req.lots,
+                          req.vehicles, req.ambient_at,
+                          JalidConfig(seed=req.seed))
         print(json.dumps(plan_to_dict(plan), ensure_ascii=False, indent=2))
         print(arabic_manifest(plan), file=sys.stderr)
         return 0

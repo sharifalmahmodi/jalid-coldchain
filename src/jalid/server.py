@@ -10,11 +10,10 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .domain import Facility, InputContractError, Lot, Vehicle
+from .domain import InputContractError
 from .jalid import JalidConfig, plan_jalid
 from .report import arabic_manifest, plan_to_dict
-from .simulator import HUBS, band_of
-from .domain import haversine_km
+from .request import parse_plan_request
 from .store import Store
 
 CONSOLE = """<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -58,7 +57,11 @@ def make_handler(store: Store):
             elif self.path in ("/", "/console"):
                 self._send(200, CONSOLE, "text/html")
             elif self.path.startswith("/api/plans/"):
-                plan = store.get_plan(int(self.path.rsplit("/", 1)[1]))
+                try:
+                    plan_id = int(self.path.rsplit("/", 1)[1])
+                except ValueError:
+                    return self._send(400, {"error": "plan id must be an integer"})
+                plan = store.get_plan(plan_id)
                 self._send(200 if plan else 404, plan or {"error": "not found"})
             else:
                 self._send(404, {"error": "not found"})
@@ -66,34 +69,27 @@ def make_handler(store: Store):
         def do_POST(self):
             if not self._authed():
                 return self._send(401, {"error": "unauthorized"})
-            body = json.loads(self.rfile.read(
-                int(self.headers.get("Content-Length", 0))) or b"{}")
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(length) or b"{}")
+            except (ValueError, json.JSONDecodeError) as exc:
+                return self._send(400, {"error": f"invalid JSON body: {exc}"})
             if self.path == "/api/plan":
-                hub = body.get("hub", "Sanaa")
-                depot = HUBS[hub]
-                facilities = [Facility(
-                    fid=str(f["id"]), name=f.get("name", ""), kind=f["kind"],
-                    lat=f["lat"], lon=f["lon"], demand=int(f["demand"]),
-                    band=band_of(haversine_km(depot, (f["lat"], f["lon"]))))
-                    for f in body["facilities"]]
-                lots = [Lot(l["lot_id"], int(l["doses"]), float(l["expiry_hours"]),
-                            float(l["thermal_budget"])) for l in body["lots"]]
-                vehicles = [Vehicle(v["vid"], int(v["capacity"]),
-                                    float(v.get("coldbox_k", 0.045)))
-                            for v in body["vehicles"]]
-                temps = body.get("hourly_temps") or [26.0] * 24
                 try:
-                    plan = plan_jalid(depot, hub, facilities, lots, vehicles,
-                                      lambda h: temps[int(h) % 24],
-                                      JalidConfig(seed=int(body.get("seed", 7))))
+                    req = parse_plan_request(body)
+                    plan = plan_jalid(req.depot, req.hub, req.facilities,
+                                      req.lots, req.vehicles, req.ambient_at,
+                                      JalidConfig(seed=req.seed))
                 except InputContractError as exc:
                     return self._send(400, {"error": str(exc)})
                 payload = plan_to_dict(plan)
-                pid = store.save_plan(hub, payload, plan.planned_doses())
-                store.audit("api", "plan_created", f"hub={hub} plan={pid}")
+                pid = store.save_plan(req.hub, payload, plan.planned_doses())
+                store.audit("api", "plan_created", f"hub={req.hub} plan={pid}")
                 self._send(201, {"plan_id": pid, "plan": payload,
                                  "manifest_ar": arabic_manifest(plan)})
             elif self.path == "/api/jobs":
+                if not isinstance(body, dict):
+                    return self._send(400, {"error": "job body must be an object"})
                 jid = store.enqueue(body.get("kind", "plan"), body)
                 self._send(202, {"job_id": jid})
             else:

@@ -27,9 +27,11 @@ class JalidClient:
 
     def plan(self, hub: str, facilities: list, lots: list, vehicles: list,
              hourly_temps: list | None = None):
-        return self._call("POST", "/api/plan", {
-            "hub": hub, "facilities": facilities, "lots": lots,
-            "vehicles": vehicles, "hourly_temps": hourly_temps})
+        payload = {"hub": hub, "facilities": facilities, "lots": lots,
+                   "vehicles": vehicles}
+        if hourly_temps is not None:  # absent = documented flat-26C default;
+            payload["hourly_temps"] = hourly_temps  # null is refused (0.4.0)
+        return self._call("POST", "/api/plan", payload)
 
     def get_plan(self, plan_id: int):
         return self._call("GET", f"/api/plans/{plan_id}")

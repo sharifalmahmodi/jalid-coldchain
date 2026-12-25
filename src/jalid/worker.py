@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import time
 
-from .domain import Facility, Lot, Vehicle, haversine_km
-from .jalid import plan_jalid
+from .domain import InputContractError
+from .jalid import JalidConfig, plan_jalid
 from .report import plan_to_dict
-from .simulator import HUBS, band_of
+from .request import parse_plan_request
 from .store import Store
 
 
@@ -14,20 +14,23 @@ def run_once(store: Store) -> bool:
     job = store.next_job()
     if not job:
         return False
-    body = job["payload"]
-    hub = body.get("hub", "Sanaa")
-    depot = HUBS[hub]
-    facilities = [Facility(str(f["id"]), f.get("name", ""), f["kind"],
-                           f["lat"], f["lon"], int(f["demand"]),
-                           band_of(haversine_km(depot, (f["lat"], f["lon"]))))
-                  for f in body["facilities"]]
-    lots = [Lot(l["lot_id"], int(l["doses"]), float(l["expiry_hours"]),
-                float(l["thermal_budget"])) for l in body["lots"]]
-    vehicles = [Vehicle(v["vid"], int(v["capacity"])) for v in body["vehicles"]]
-    temps = body.get("hourly_temps") or [26.0] * 24
-    plan = plan_jalid(depot, hub, facilities, lots, vehicles,
-                      lambda h: temps[int(h) % 24])
-    pid = store.save_plan(hub, plan_to_dict(plan), plan.planned_doses())
+    payload = job["payload"]
+    if isinstance(payload, dict):
+        payload = {k: v for k, v in payload.items() if k != "kind"}
+    try:
+        if job["kind"] != "plan":
+            raise InputContractError(f"unknown job kind {job['kind']!r}")
+        req = parse_plan_request(payload)
+    except InputContractError as exc:
+        # A refused request fails its job by name; before 0.4.0 a parse
+        # crash killed the worker and left the job 'running' forever.
+        store.fail_job(job["job_id"], str(exc))
+        store.audit("worker", "job_failed", f"job={job['job_id']} error={exc}")
+        return True
+    plan = plan_jalid(req.depot, req.hub, req.facilities, req.lots,
+                      req.vehicles, req.ambient_at,
+                      JalidConfig(seed=req.seed))
+    pid = store.save_plan(req.hub, plan_to_dict(plan), plan.planned_doses())
     store.finish_job(job["job_id"], {"plan_id": pid})
     store.audit("worker", "job_done", f"job={job['job_id']} plan={pid}")
     return True

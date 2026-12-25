@@ -83,6 +83,11 @@ class Store:
                         (json.dumps(result, ensure_ascii=False), job_id))
         self.db.commit()
 
+    def fail_job(self, job_id: int, error: str) -> None:
+        self.db.execute("UPDATE jobs SET status='failed', result=? WHERE job_id=?",
+                        (json.dumps({"error": error}, ensure_ascii=False), job_id))
+        self.db.commit()
+
     def stats(self) -> dict:
         def count(t):
             return self.db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
