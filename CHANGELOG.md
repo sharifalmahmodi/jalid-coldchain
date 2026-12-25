@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 — 2026-12-25
+
+- Request contract: one strict parser (`jalid.request.parse_plan_request`)
+  for API, CLI and worker. Before, each door parsed the dispatch-day JSON
+  itself: CLI/worker silently dropped `coldbox_k` and `seed` (same payload,
+  different plan), fractional/string/boolean quantities were coerced,
+  empty or typo'd `hourly_temps` silently defaulted to 26 °C, short temp
+  lists and unknown hubs crashed unnamed, and NaN temperatures made
+  degree-hours accumulate nothing — a heat-refused 16-stop day planned
+  1,600 doses instead of 1,400. Now every uninterpretable request is
+  refused by name (API HTTP 400, CLI exit 3, worker job `failed` with the
+  reason instead of stuck `running`); valid payloads plan identically.
+  Benchmark: `scripts/request_contract_benchmark.py`,
+  `docs/request-contract.json` (legacy = labelled 0.3.0 reproduction).
+  Headline benchmark/model unchanged; parser only.
+
 ## 0.3.0 — 2026-12-24
 
 - Identity/input contract: `validate_inputs` refuses duplicate

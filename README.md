@@ -42,6 +42,18 @@ the API returns HTTP 400. Valid days plan identically, so the table
 above is unchanged ([docs/identity-contract.json](docs/identity-contract.json),
 `scripts/identity_benchmark.py`).
 
+Request contract (0.4.0): API, CLI and worker now share one strict
+plan-request parser. Before, the CLI and worker silently dropped
+`coldbox_k` and `seed`, fractional/string/boolean quantities were coerced,
+empty or typo'd `hourly_temps` defaulted to 26 °C, and NaN temperatures
+made thermal damage accumulate to zero — a heat-refused 16-stop day planned
+1,600 doses instead of the honest 1,400. Uninterpretable requests are now
+refused by name (HTTP 400 / CLI exit 3 / worker job failed with reason);
+valid payloads plan identically, so the table above is unchanged
+([docs/request-contract.json](docs/request-contract.json),
+`scripts/request_contract_benchmark.py`).
+
+![Request contract](docs/screenshots/06-request-contract.png)
 ![Identity contract](docs/screenshots/05-identity-contract.png)
 ![Thermal fidelity](docs/screenshots/04-thermal-fidelity.png)
 ![Real facility network and planned routes](docs/screenshots/03-network-routes.png)
