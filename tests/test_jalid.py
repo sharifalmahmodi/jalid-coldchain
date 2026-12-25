@@ -248,3 +248,61 @@ def test_zero_quantities_still_legal():
                              DEPOT[0], DEPOT[1], 0, "near")]
     plan = plan_jalid(DEPOT, "Sanaa", facs, lots, vehicles, ambient)
     assert plan.routes
+
+
+def _request_payload():
+    return {"hub": "Sanaa",
+            "facilities": [{"id": "F1", "name": "Clinic", "kind": "clinic",
+                            "lat": 15.42, "lon": 44.24, "demand": 300}],
+            "lots": [{"lot_id": "L1", "doses": 1000, "expiry_hours": 72.0,
+                      "thermal_budget": 3.0}],
+            "vehicles": [{"vid": "V1", "capacity": 1500, "coldbox_k": 0.3}],
+            "hourly_temps": [30.0] * 24, "seed": 11}
+
+
+def test_request_contract_refuses_by_name():
+    # Regression (0.4.0): NaN temps made degree-hours accumulate nothing,
+    # fractional/string/bool quantities were coerced, typo keys silently
+    # defaulted, short temp lists and unknown hubs crashed unnamed.
+    import copy
+    import pytest
+    from jalid.request import RequestContractError, parse_plan_request
+    bad = []
+    b = _request_payload(); b["hourly_temps"] = [float("nan")] * 24; bad.append(b)
+    b = _request_payload(); b["hourly_temps"] = []; bad.append(b)
+    b = _request_payload(); b["hourly_temps"] = [30.0] * 12; bad.append(b)
+    b = _request_payload(); b["hourly_temp"] = b.pop("hourly_temps"); bad.append(b)
+    b = _request_payload(); b["facilities"][0]["demand"] = 300.9; bad.append(b)
+    b = _request_payload(); b["facilities"][0]["demand"] = "300"; bad.append(b)
+    b = _request_payload(); b["facilities"][0]["lat"] = True; bad.append(b)
+    b = _request_payload(); b["hub"] = "Atlantis"; bad.append(b)
+    b = _request_payload(); del b["lots"]; bad.append(b)
+    for payload in bad:
+        with pytest.raises(RequestContractError):
+            parse_plan_request(copy.deepcopy(payload))
+    with pytest.raises(RequestContractError):
+        parse_plan_request(["not", "an", "object"])
+
+
+def test_request_contract_honours_coldbox_and_seed_everywhere():
+    # Regression (0.4.0): CLI/worker dropped coldbox_k and seed; the one
+    # parser now carries both, and absent temps keep the documented
+    # flat-26C default while supplied temps are used exactly.
+    from jalid.request import parse_plan_request
+    req = parse_plan_request(_request_payload())
+    assert req.vehicles[0].coldbox_k == 0.3 and req.seed == 11
+    assert req.ambient_at(13) == 30.0
+    payload = _request_payload(); del payload["hourly_temps"]
+    assert parse_plan_request(payload).ambient_at(3) == 26.0
+    payload = _request_payload(); payload["facilities"][0]["demand"] = 300.0
+    assert parse_plan_request(payload).facilities[0].demand == 300
+
+
+def test_worker_fails_bad_job_by_name_not_stuck_running(tmp_path):
+    store = Store(tmp_path / "jobs.db")
+    jid = store.enqueue("plan", {"hub": "Atlantis", "facilities": [],
+                                 "lots": [], "vehicles": []})
+    assert run_once(store) is True
+    row = store.db.execute("SELECT status, result FROM jobs WHERE job_id=?",
+                           (jid,)).fetchone()
+    assert row[0] == "failed" and "unknown hub" in row[1]
