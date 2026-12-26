@@ -1,0 +1,38 @@
+{
+  "benchmark": "jalid job-integrity 0.5.0",
+  "legacy_0.4.0_measured_live": {
+    "claims_total": 31,
+    "claims_unique": 30,
+    "error_count": 4,
+    "fail_then_finish_status": "done",
+    "done_then_fail_status": "failed",
+    "stats_no_token": 200,
+    "plan_no_token": 200,
+    "health_query": 404,
+    "stats_query_token": 404,
+    "big_body_status": 202,
+    "headers": {
+      "X-Content-Type-Options": null,
+      "X-Frame-Options": null,
+      "Referrer-Policy": null
+    }
+  },
+  "fixed": {
+    "claims_total": 30,
+    "claims_unique": 30,
+    "error_count": 0,
+    "fail_then_finish_status": "failed",
+    "done_then_fail_status": "done",
+    "stats_no_token": 401,
+    "plan_no_token": 401,
+    "health_query": 200,
+    "stats_query_token": 200,
+    "big_body_status": 413,
+    "headers": {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer"
+    }
+  },
+  "headline_planning_benchmark": "unchanged, not re-run"
+}
