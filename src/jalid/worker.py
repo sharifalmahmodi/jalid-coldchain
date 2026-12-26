@@ -27,10 +27,15 @@ def run_once(store: Store) -> bool:
         store.fail_job(job["job_id"], str(exc))
         store.audit("worker", "job_failed", f"job={job['job_id']} error={exc}")
         return True
-    plan = plan_jalid(req.depot, req.hub, req.facilities, req.lots,
-                      req.vehicles, req.ambient_at,
-                      JalidConfig(seed=req.seed))
-    pid = store.save_plan(req.hub, plan_to_dict(plan), plan.planned_doses())
+    try:
+        plan = plan_jalid(req.depot, req.hub, req.facilities, req.lots,
+                          req.vehicles, req.ambient_at,
+                          JalidConfig(seed=req.seed))
+        pid = store.save_plan(req.hub, plan_to_dict(plan), plan.planned_doses())
+    except Exception as exc:  # 0.5.0: never leave a job 'running' forever
+        store.fail_job(job["job_id"], f"{type(exc).__name__}: {exc}")
+        store.audit("worker", "job_failed", f"job={job['job_id']} error={exc}")
+        return True
     store.finish_job(job["job_id"], {"plan_id": pid})
     store.audit("worker", "job_done", f"job={job['job_id']} plan={pid}")
     return True

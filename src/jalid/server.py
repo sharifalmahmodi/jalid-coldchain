@@ -1,13 +1,16 @@
 """HTTP API + Arabic RTL operations console (standard library only).
 
-Auth: bearer token from JALID_API_TOKEN when set; the console is read-only
-without it. Endpoints: /health /stats /console /api/plan (POST) /api/plans/<id>
+Auth: bearer token from JALID_API_TOKEN when set guards every endpoint
+except /health and the read-only console shell (0.5.0; before, /stats and
+/api/plans/<id> answered without it). Endpoints: /health /stats /console /api/plan (POST) /api/plans/<id>
 /api/jobs (POST). Planning runs JALID on the posted dispatch day.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import os
+from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .domain import InputContractError
@@ -43,20 +46,29 @@ def make_handler(store: Store):
             self.send_response(code)
             self.send_header("Content-Type", ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             self.wfile.write(data)
 
         def _authed(self):
-            return not token or self.headers.get("Authorization") == f"Bearer {token}"
+            return not token or hmac.compare_digest(
+                self.headers.get("Authorization", ""), f"Bearer {token}")
 
         def do_GET(self):
+            self.path = urlsplit(self.path).path
             if self.path == "/health":
                 self._send(200, {"status": "ok", "service": "jalid-coldchain"})
             elif self.path == "/stats":
+                if not self._authed():
+                    return self._send(401, {"error": "unauthorized"})
                 self._send(200, store.stats())
             elif self.path in ("/", "/console"):
                 self._send(200, CONSOLE, "text/html")
             elif self.path.startswith("/api/plans/"):
+                if not self._authed():
+                    return self._send(401, {"error": "unauthorized"})
                 try:
                     plan_id = int(self.path.rsplit("/", 1)[1])
                 except ValueError:
@@ -69,8 +81,22 @@ def make_handler(store: Store):
         def do_POST(self):
             if not self._authed():
                 return self._send(401, {"error": "unauthorized"})
+            self.path = urlsplit(self.path).path
             try:
                 length = int(self.headers.get("Content-Length", 0))
+            except ValueError:
+                return self._send(400, {"error": "invalid Content-Length"})
+            if length < 0:
+                return self._send(400, {"error": "invalid Content-Length"})
+            if length > 5_000_000:  # discard without storing, then refuse
+                remaining = length
+                while remaining > 0:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                return self._send(413, {"error": "body too large (max 5MB)"})
+            try:
                 body = json.loads(self.rfile.read(length) or b"{}")
             except (ValueError, json.JSONDecodeError) as exc:
                 return self._send(400, {"error": f"invalid JSON body: {exc}"})
