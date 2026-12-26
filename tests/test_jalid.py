@@ -306,3 +306,56 @@ def test_worker_fails_bad_job_by_name_not_stuck_running(tmp_path):
     row = store.db.execute("SELECT status, result FROM jobs WHERE job_id=?",
                            (jid,)).fetchone()
     assert row[0] == "failed" and "unknown hub" in row[1]
+
+
+def test_concurrent_workers_claim_each_job_once(tmp_path):
+    # Regression (0.5.0): 10 threads draining 30 jobs on 0.4.0 claimed
+    # 31 times with 4 thread errors (shared connection, non-atomic claim).
+    import threading
+    store = Store(tmp_path / "c.db")
+    for i in range(30):
+        store.enqueue("plan", {"n": i})
+    claimed, errors = [], []
+
+    def drain():
+        try:
+            while True:
+                job = store.next_job()
+                if not job:
+                    return
+                claimed.append(job["job_id"])
+                assert store.finish_job(job["job_id"], {"ok": True}) is True
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=drain) for _ in range(10)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert errors == [] and sorted(claimed) == list(range(1, 31))
+
+
+def test_terminal_job_states_are_immutable(tmp_path):
+    store = Store(tmp_path / "t.db")
+    j = store.enqueue("plan", {})
+    store.next_job()
+    assert store.fail_job(j, "boom") is True
+    assert store.finish_job(j, {"plan_id": 99}) is False
+    row = store.db.execute("SELECT status FROM jobs WHERE job_id=?",
+                           (j,)).fetchone()
+    assert row[0] == "failed"
+
+
+def test_worker_survives_unexpected_planning_error(tmp_path, monkeypatch):
+    # Regression (0.5.0): an unexpected planning error left the job
+    # 'running' forever and killed run_forever.
+    import jalid.worker as worker
+    store = Store(tmp_path / "w.db")
+    payload = _request_payload()
+    jid = store.enqueue("plan", payload)
+    monkeypatch.setattr(worker, "plan_jalid",
+                        lambda *a, **k: (_ for _ in ()).throw(
+                            RuntimeError("solver exploded")))
+    assert worker.run_once(store) is True
+    row = store.db.execute("SELECT status, result FROM jobs WHERE job_id=?",
+                           (jid,)).fetchone()
+    assert row[0] == "failed" and "solver exploded" in row[1]
