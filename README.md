@@ -53,6 +53,23 @@ valid payloads plan identically, so the table above is unchanged
 ([docs/request-contract.json](docs/request-contract.json),
 `scripts/request_contract_benchmark.py`).
 
+Job/HTTP integrity (0.5.0): job claiming is now atomic and terminal
+states immutable. Before, 10 threads draining 30 queued jobs claimed 31
+times with 4 thread errors (shared SQLite connection, select-then-update
+claim), a failed job could be overwritten to done (and vice versa), an
+unexpected planning error left a job `running` forever, and with
+`JALID_API_TOKEN` set, `GET /stats` and `GET /api/plans/<id>` still
+answered unauthenticated while query strings 404'd and a 6MB body was
+accepted. Now: 30/30 unique claims, 0 errors, terminal states refuse
+overwrite, worker fails unexpected errors by name, token guards stats/
+plans (health/console stay public), query routing works, 5MB body cap
+(413), constant-time token compare, security headers. 26 tests; headline
+table above unchanged, declared not re-run
+([docs/job-integrity.json](docs/job-integrity.json),
+`scripts/job_integrity_benchmark.py`).
+
+![Job integrity](docs/screenshots/07-job-integrity.png)
+
 ![Request contract](docs/screenshots/06-request-contract.png)
 ![Identity contract](docs/screenshots/05-identity-contract.png)
 ![Thermal fidelity](docs/screenshots/04-thermal-fidelity.png)

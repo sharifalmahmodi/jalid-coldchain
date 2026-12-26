@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 — 2026-12-26
+
+- Job/HTTP integrity: atomic job claiming under a store lock (10 threads
+  draining 30 jobs: 31 claims + 4 errors before, 30/30 unique + 0 after),
+  terminal done/failed states immutable, worker fails unexpected planning
+  errors by name instead of leaving jobs `running`, `JALID_API_TOKEN` now
+  guards `/stats` and `/api/plans/<id>` (was POST-only), query-string
+  routing, 5MB body cap (413), constant-time token compare, security
+  headers. Benchmark: `scripts/job_integrity_benchmark.py`,
+  `docs/job-integrity.json` (legacy measured live on 0.4.0). Headline
+  planning benchmark unchanged; integrity only.
+
 ## 0.4.0 — 2026-12-25
 
 - Request contract: one strict parser (`jalid.request.parse_plan_request`)
